@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
     plugins: [
@@ -12,7 +13,7 @@ export default defineConfig({
                 'resources/css/auth.css',
                 'resources/js/app.js',
                 'resources/js/academy/theme-sync.js',
-                'resources/js/landing/main.js',
+                'resources/js/landing/main.jsx',
             ],
             refresh: true,
             fonts: [
@@ -22,6 +23,7 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        react(),
     ],
     server: {
         watch: {
