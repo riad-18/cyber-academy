@@ -70,6 +70,6 @@ class CourseManageController extends Controller
     {
         return redirect()
             ->route('admin.dashboard')
-            ->with('status', 'Preview mode: connect soft-delete course logic to archive "' . $course . '".');
+            ->with('status', 'Preview mode: connect soft-delete course logic to archive "'.$course.'".');
     }
 }

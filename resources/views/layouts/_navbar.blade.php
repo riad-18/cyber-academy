@@ -22,10 +22,14 @@
             <span class="hat-pill"><i></i>Hat: <b data-text="label">Red Hat</b></span>
         @elseif ($navVariant === 'academy')
             <span class="hat-pill"><i></i>Hat: <b data-text="label">{{ $hatLabel ?? 'Red Hat' }}</b></span>
-            <form class="nav-logout-form" method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="btn btn-ghost" type="submit">Log Out</button>
-            </form>
+            @auth
+                <form class="nav-logout-form" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="btn btn-ghost" type="submit">Log Out</button>
+                </form>
+            @else
+                <a class="btn btn-ghost" href="{{ route('login') }}">Sign In</a>
+            @endauth
         @else
             <a class="btn btn-ghost" href="{{ route('login') }}">Sign In</a>
         @endif

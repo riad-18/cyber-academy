@@ -22,6 +22,6 @@ class StudentManageController extends Controller
     {
         return redirect()
             ->route('admin.students.index')
-            ->with('status', 'Preview mode: connect soft-delete logic to archive student #' . $student . '.');
+            ->with('status', 'Preview mode: connect soft-delete logic to archive student #'.$student.'.');
     }
 }
