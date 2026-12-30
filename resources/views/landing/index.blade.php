@@ -15,7 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@800;900&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/style.css', 'resources/js/landing/main.js'])
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/css/style.css', 'resources/js/landing/main.jsx'])
 </head>
 <body>
     <div id="hat-hero-root" data-hats="{{ json_encode($hats) }}" data-academy-url="{{ route('academy.index') }}" hidden></div>
@@ -60,6 +61,7 @@
                 @foreach ($hats as $slug => $hat)
                     <img class="hero-hat" data-hat-img="{{ $slug }}" src="{{ asset('images/' . $hat['image']) }}" alt="{{ $hat['label'] }}">
                 @endforeach
+                <div id="hat-hero-3d" class="hero-hat-3d" aria-hidden="true"></div>
             </div>
         </div>
 
