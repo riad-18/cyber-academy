@@ -1,7 +1,56 @@
 <?php
 
+use App\Http\Controllers\Academy\CourseController;
+use App\Http\Controllers\Admin\CourseManageController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\QuizManageController;
+use App\Http\Controllers\Admin\StudentManageController;
+use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Quiz\CertificateController;
+use App\Http\Controllers\Quiz\QuizController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Public Landing Page
+Route::get('/', [LandingController::class, 'index'])->name('landing.index');
+
+// Authentication (preview stubs until DB auth is wired per docs/04)
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Academy & Quizzes
+Route::get('/academy', [CourseController::class, 'index'])->name('academy.index');
+Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
+Route::post('/quiz/{quiz}', [QuizController::class, 'submit'])->name('quiz.submit');
+
+// Certificates (keep /verify before /{certificate} so "verify" is not matched as a code)
+Route::get('/certificates/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
+Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
+
+// Admin Auth
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.submit');
+
+// Admin Preview Routes (protect with ['auth', 'admin'] once EnsureUserIsAdmin & roles are wired per docs/04)
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('manage')->group(function (): void {
+        Route::get('/students', [StudentManageController::class, 'index'])->name('students.index');
+        Route::delete('/students/{student}', [StudentManageController::class, 'destroy'])->name('students.destroy');
+
+        Route::get('/courses/create', [CourseManageController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [CourseManageController::class, 'store'])->name('courses.store');
+        Route::get('/courses/{course}/edit', [CourseManageController::class, 'edit'])->name('courses.edit');
+        Route::put('/courses/{course}', [CourseManageController::class, 'update'])->name('courses.update');
+        Route::delete('/courses/{course}', [CourseManageController::class, 'destroy'])->name('courses.destroy');
+
+        Route::get('/quizzes/{quiz}/questions', [QuizManageController::class, 'questions'])->name('quizzes.questions');
+        Route::post('/quizzes/{quiz}/questions', [QuizManageController::class, 'storeQuestion'])->name('quizzes.questions.store');
+        Route::delete('/quizzes/{quiz}/questions/{question}', [QuizManageController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
+    });
 });
