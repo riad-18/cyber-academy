@@ -6,7 +6,14 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/css/style.css',
+                'resources/css/auth.css',
+                'resources/js/app.js',
+                'resources/js/academy/theme-sync.js',
+                'resources/js/landing/main.js',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {

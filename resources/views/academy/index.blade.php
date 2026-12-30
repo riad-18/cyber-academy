@@ -1,0 +1,78 @@
+@extends('layouts.app')
+
+@section('title', 'My Courses — Cyber Academy')
+
+@section('navbar')
+    @include('layouts._navbar', ['navVariant' => 'academy', 'hatLabel' => $track['name']])
+@endsection
+
+@section('content')
+    <main class="dash">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>{{ strtoupper($track['name']) }} TRACK</p>
+        <h1 class="dash-title">Welcome, {{ $studentName }}.</h1>
+        <p class="auth-sub">These are your {{ $track['name'] }} courses.</p>
+
+        @if (session('status'))
+            <p class="notice">{{ session('status') }}</p>
+        @endif
+
+        <div class="stats">
+            <div class="stat">
+                <p>Your Courses <i></i></p>
+                <strong>{{ $stats['course_count'] }}</strong>
+                <span>Available now</span>
+            </div>
+            <div class="stat">
+                <p>Total Hours <i></i></p>
+                <strong>{{ $stats['total_hours'] }}</strong>
+                <span>Self-paced</span>
+            </div>
+            <div class="stat">
+                <p>Students in your team <i></i></p>
+                <strong>{{ $stats['team_students'] }}</strong>
+                <span>{{ $track['name'] }}</span>
+            </div>
+        </div>
+
+        <div class="progress-box">
+            <div class="progress-info">
+                <p><strong>{{ $progress['passed'] }} / {{ $progress['total'] }}</strong> quizzes passed</p>
+                <div class="progress-bar">
+                    <span style="width: {{ $progress['percentage'] }}%"></span>
+                </div>
+            </div>
+
+            @if ($progress['is_complete'])
+                <a class="btn btn-primary" href="{{ route('certificates.show', ['certificate' => $certificateCode]) }}">View certificate →</a>
+            @else
+                <p class="progress-hint">Pass every course quiz to unlock your certificate.</p>
+            @endif
+        </div>
+
+        <div class="courses" id="courses">
+            @foreach ($courses as $course)
+                <article class="course">
+                    <div class="course-img">
+                        <img src="{{ asset('images/' . $course['image']) }}" alt="{{ $course['title'] }}">
+                        <span class="badge">{{ strtoupper($course['level']) }}</span>
+                    </div>
+                    <div class="course-body">
+                        <p class="course-org">Cyber Academy</p>
+                        <p class="course-meta">Career Path · Self-paced</p>
+                        <h3>{{ $course['title'] }}</h3>
+                        <p class="course-desc">{{ $course['description'] }}</p>
+                        <p class="course-foot">◷ {{ $course['hours'] }} Hours · Free</p>
+
+                        @if ($course['quiz_passed'])
+                            <p class="course-done">✓ Quiz passed</p>
+                        @elseif ($course['question_count'] > 0)
+                            <a class="btn btn-ghost btn-block" href="{{ route('quiz.show', ['quiz' => $course['slug']]) }}">Take the quiz →</a>
+                        @else
+                            <p class="course-noquiz">Quiz coming soon</p>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </main>
+@endsection
