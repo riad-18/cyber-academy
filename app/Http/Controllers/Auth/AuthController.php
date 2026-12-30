@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Models\Hat;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -14,16 +19,23 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(LoginRequest $request): RedirectResponse
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        $credentials = $request->safe()->only(['email', 'password']);
 
-        return back()
-            ->withInput($request->only('email'))
-            ->with('status', 'Preview mode: connect authentication logic before signing in.');
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'These credentials do not match our records.']);
+        }
+
+        $request->session()->regenerate();
+
+        $destination = $request->user()?->isAdmin()
+            ? route('admin.dashboard')
+            : route('academy.index');
+
+        return redirect()->intended($destination);
     }
 
     public function showRegister(): View
@@ -31,26 +43,35 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(RegisterRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:6'],
-            'team' => ['required', 'in:blue,white,red'],
-        ]);
+        $data = $request->validated();
+        $hat = Hat::where('slug', $data['team'])->first();
 
-        return back()
-            ->withInput($request->only('name', 'email', 'team'))
-            ->with('status', 'Preview mode: connect user registration and database migrations to create accounts.');
+        $user = new User;
+        // Explicitly assign role server-side to prevent privilege escalation.
+        $user->forceFill([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => 'student',
+            'preferred_hat_id' => $hat?->id,
+        ])->save();
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('academy.index');
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        if ($request->input('redirect_to') === 'admin') {
-            return redirect()->route('admin.login');
-        }
+        $wasAdmin = $request->user()?->isAdmin() || $request->input('redirect_to') === 'admin';
 
-        return redirect()->route('login');
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route($wasAdmin ? 'admin.login' : 'login');
     }
 }

@@ -42,6 +42,6 @@ class QuizManageController extends Controller
     {
         return redirect()
             ->route('admin.quizzes.questions', ['quiz' => $quiz])
-            ->with('status', 'Preview mode: connect soft-delete logic to remove question #' . $question . '.');
+            ->with('status', 'Preview mode: connect soft-delete logic to remove question #'.$question.'.');
     }
 }

@@ -12,31 +12,33 @@ use App\Http\Controllers\Quiz\CertificateController;
 use App\Http\Controllers\Quiz\QuizController;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing Page
+// Public Pages
 Route::get('/', [LandingController::class, 'index'])->name('landing.index');
-
-// Authentication (preview stubs until DB auth is wired per docs/04)
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
-// Academy & Quizzes
 Route::get('/academy', [CourseController::class, 'index'])->name('academy.index');
-Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
-Route::post('/quiz/{quiz}', [QuizController::class, 'submit'])->name('quiz.submit');
-
-// Certificates (keep /verify before /{certificate} so "verify" is not matched as a code)
+// Keep /verify before /{certificate} so "verify" is not captured as a certificate ID.
 Route::get('/certificates/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
-Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
 
-// Admin Auth
-Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.submit');
+// Guest Authentication Routes
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 
-// Admin Preview Routes (protect with ['auth', 'admin'] once EnsureUserIsAdmin & roles are wired per docs/04)
-Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
+    Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.submit');
+});
+
+// Authenticated Student & Shared Routes
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
+    Route::post('/quiz/{quiz}', [QuizController::class, 'submit'])->name('quiz.submit');
+    Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
+});
+
+// Admin-Only Routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('manage')->group(function (): void {
