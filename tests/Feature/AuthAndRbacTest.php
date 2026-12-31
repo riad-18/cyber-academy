@@ -119,13 +119,14 @@ class AuthAndRbacTest extends TestCase
     public function test_admin_can_login_access_dashboard_and_logout(): void
     {
         $admin = User::factory()->admin()->create([
-            'email' => 'admin@example.com',
-            'password' => 'adminpass123',
+            'username' => 'admin@gmail.com',
+            'email' => 'admin@gmail.com',
+            'password' => 'admin123',
         ]);
 
         $this->post('/admin/login', [
-            'username' => $admin->email,
-            'password' => 'adminpass123',
+            'username' => 'admin@gmail.com',
+            'password' => 'admin123',
         ])->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($admin);
 
@@ -135,6 +136,13 @@ class AuthAndRbacTest extends TestCase
         $this->post('/logout', ['redirect_to' => 'admin'])
             ->assertRedirect(route('admin.login'));
         $this->assertGuest();
+
+        // Standard login page also accepts the admin email.
+        $this->post('/login', [
+            'email' => 'admin@gmail.com',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_policies_enforce_course_visibility_and_record_ownership(): void
