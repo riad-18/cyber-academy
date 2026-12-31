@@ -23,7 +23,7 @@
 
         <section class="auth-card">
             <h1>Join the academy.</h1>
-            <p class="auth-sub">Pick your hat — you will only see its courses.</p>
+            <p class="auth-sub">Pick your starting hat — you can switch anytime inside the Academy.</p>
 
             @if (session('status'))
                 <p class="notice">{{ session('status') }}</p>

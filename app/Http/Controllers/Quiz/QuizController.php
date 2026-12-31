@@ -24,6 +24,7 @@ class QuizController extends Controller
 
         return view('quiz.take', [
             'initialHat' => $course?->hat?->slug ?? 'red',
+            'lockHatToServer' => true,
             'quiz' => $quiz,
             'course' => $course,
         ]);
@@ -80,6 +81,7 @@ class QuizController extends Controller
 
         return view('quiz.result', [
             'initialHat' => $attempt->quiz->course?->hat?->slug ?? 'red',
+            'lockHatToServer' => true,
             'attempt' => $attempt,
             'quiz' => $attempt->quiz,
             'course' => $attempt->quiz->course,

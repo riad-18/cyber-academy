@@ -103,7 +103,31 @@ class AcademyCatalogTest extends TestCase
             ->assertOk()
             ->assertSee('Lina Haddad')
             ->assertSee('Wireshark Basics')
-            ->assertDontSee('Red Ops');
+            ->assertDontSee('Red Ops')
+            ->assertSee('data-hat="blue"', false)
+            ->assertSee('data-lock-hat="true"', false);
+
+        // Switching to Red Hat updates session and displays Red Hat courses and color.
+        $this->actingAs($student)
+            ->get('/academy?hat=red')
+            ->assertOk()
+            ->assertSee('Red Ops')
+            ->assertDontSee('Wireshark Basics')
+            ->assertSee('data-hat="red"', false);
+
+        // Subsequent /academy visit remembers the chosen hat.
+        $this->actingAs($student)
+            ->get('/academy')
+            ->assertOk()
+            ->assertSee('Red Ops')
+            ->assertDontSee('Wireshark Basics');
+
+        // All Tracks displays courses from every hat track.
+        $this->actingAs($student)
+            ->get('/academy?hat=all')
+            ->assertOk()
+            ->assertSee('Wireshark Basics')
+            ->assertSee('Red Ops');
     }
 
     public function test_draft_course_returns_404_for_guests_and_students_but_opens_for_admin(): void

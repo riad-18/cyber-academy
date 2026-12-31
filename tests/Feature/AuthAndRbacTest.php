@@ -75,6 +75,80 @@ class AuthAndRbacTest extends TestCase
         $this->assertAuthenticatedAs($student);
     }
 
+    public function test_logging_in_with_different_hat_updates_user_courses_and_theme(): void
+    {
+        $redHat = Hat::create([
+            'slug' => 'red',
+            'name' => 'Red Hat',
+            'short_label' => 'Red',
+            'title' => 'RED HAT',
+            'eyebrow' => '03 / RED',
+            'tagline' => 'Red',
+            'description' => 'Red track',
+            'accent_color' => '#e11d48',
+            'image_path' => 'hat-red.jpg',
+            'sort_order' => 1,
+        ]);
+
+        $whiteHat = Hat::create([
+            'slug' => 'white',
+            'name' => 'White Hat',
+            'short_label' => 'White',
+            'title' => 'WHITE HAT',
+            'eyebrow' => '02 / WHITE',
+            'tagline' => 'White',
+            'description' => 'White track',
+            'accent_color' => '#f4f5f7',
+            'image_path' => 'hat-white.jpg',
+            'sort_order' => 2,
+        ]);
+
+        Course::create([
+            'hat_id' => $redHat->id,
+            'slug' => 'red-only-course',
+            'title' => 'Red Only Course',
+            'summary' => 'Red summary',
+            'difficulty' => 'beginner',
+            'hours' => 10,
+            'is_published' => true,
+            'sort_order' => 1,
+        ]);
+
+        Course::create([
+            'hat_id' => $whiteHat->id,
+            'slug' => 'white-only-course',
+            'title' => 'White Only Course',
+            'summary' => 'White summary',
+            'difficulty' => 'beginner',
+            'hours' => 12,
+            'is_published' => true,
+            'sort_order' => 1,
+        ]);
+
+        $student = User::factory()->create([
+            'email' => 'switcher@example.com',
+            'password' => 'password123',
+            'preferred_hat_id' => $redHat->id,
+        ]);
+
+        // Log in with White Hat selected on /login.
+        $this->post('/login', [
+            'email' => $student->email,
+            'password' => 'password123',
+            'team' => 'white',
+        ])->assertRedirect(route('academy.index'));
+
+        $student->refresh();
+        $this->assertSame($whiteHat->id, $student->preferred_hat_id);
+
+        $this->get('/academy')
+            ->assertOk()
+            ->assertSee('White Only Course')
+            ->assertDontSee('Red Only Course')
+            ->assertSee('data-hat="white"', false)
+            ->assertSee('data-lock-hat="true"', false);
+    }
+
     public function test_login_endpoint_is_rate_limited(): void
     {
         for ($i = 0; $i < 5; $i++) {

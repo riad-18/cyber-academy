@@ -17,6 +17,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
+            'team' => ['nullable', 'in:blue,white,red'],
         ];
     }
 }
