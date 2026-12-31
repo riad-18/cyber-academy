@@ -37,6 +37,7 @@ class CertificateController extends Controller
 
         return view('quiz.certificate', [
             'initialHat' => $hat?->slug ?? 'red',
+            'lockHatToServer' => true,
             'certificate' => $certificate,
             'studentName' => $certificate->user?->name ?? 'Student',
             'teamLabel' => $hat?->name ?? 'Cyber Academy',

@@ -35,6 +35,7 @@
 
             <form method="POST" action="{{ route('login.submit') }}">
                 @csrf
+                <input type="hidden" name="team" id="login-team-input" value="{{ old('team', 'red') }}">
 
                 <label class="field">
                     <span>Email</span>

@@ -47,8 +47,11 @@ function setHat(hat) {
     btn.classList.toggle("active", btn.dataset.setHat === key);
   });
 
-  const radio = document.querySelector(`input[name="team"][value="${key}"]`);
+  const radio = document.querySelector(`input[type="radio"][name="team"][value="${key}"]`);
   if (radio) radio.checked = true;
+
+  const hiddenTeam = document.querySelector('input[type="hidden"][name="team"]');
+  if (hiddenTeam) hiddenTeam.value = key;
 }
 
 document.querySelectorAll("[data-set-hat]").forEach((btn) => {
@@ -94,7 +97,11 @@ document.querySelectorAll("form[method='POST'], form[method='post']").forEach((f
   });
 });
 
-setHat(localStorage.getItem(STORAGE_KEY) || document.documentElement.dataset.hat || "red");
+const initialHat = document.documentElement.dataset.lockHat === "true"
+  ? (document.documentElement.dataset.hat || "red")
+  : (localStorage.getItem(STORAGE_KEY) || document.documentElement.dataset.hat || "red");
+
+setHat(initialHat);
 
 // Copy button for Wireshark / Nmap tool command cards on lesson pages.
 document.querySelectorAll("[data-copy-target]").forEach((button) => {

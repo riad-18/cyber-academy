@@ -39,6 +39,7 @@ class LessonController extends Controller
 
         return view('academy.lesson', [
             'initialHat' => $course->hat?->slug ?? 'red',
+            'lockHatToServer' => true,
             'course' => $course,
             'lesson' => $lesson,
             'lessonHtml' => $lessonHtml,

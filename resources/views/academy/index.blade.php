@@ -8,9 +8,20 @@
 
 @section('content')
     <main class="dash">
-        <p class="eyebrow"><span class="eyebrow-dot"></span>{{ strtoupper($track['name']) }} TRACK</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>{{ $showingAll ? 'ALL HAT TRACKS' : strtoupper($track['name']) . ' TRACK' }}</p>
         <h1 class="dash-title">Welcome, {{ $studentName }}.</h1>
-        <p class="auth-sub">These are your {{ $track['name'] }} courses.</p>
+        <p class="auth-sub">{{ $showingAll ? 'Browse published courses from every hat track.' : 'These are your ' . $track['name'] . ' courses. Switch tracks anytime below.' }}</p>
+
+        @if ($hats->isNotEmpty())
+            <div class="filters" style="margin-bottom: 22px;">
+                <div class="team-tabs" role="tablist" aria-label="Switch hat track">
+                    <a class="{{ $activeSelection === 'all' ? 'active' : '' }}" href="{{ route('academy.index', ['hat' => 'all']) }}">All Tracks</a>
+                    @foreach ($hats as $hat)
+                        <a class="{{ $activeSelection === $hat->slug ? 'active' : '' }}" href="{{ route('academy.index', ['hat' => $hat->slug]) }}">{{ $hat->name }}</a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         @if (session('status'))
             <p class="notice">{{ session('status') }}</p>
@@ -57,7 +68,7 @@
                         <span class="badge">{{ strtoupper($course['level']) }}</span>
                     </a>
                     <div class="course-body">
-                        <p class="course-org">Cyber Academy</p>
+                        <p class="course-org">Cyber Academy @if ($showingAll) · <span class="team-badge team-{{ $course['team'] }}">{{ $course['team_label'] }}</span>@endif</p>
                         <p class="course-meta">Career Path · Self-paced</p>
                         <h3><a href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">{{ $course['title'] }}</a></h3>
                         <p class="course-desc">{{ $course['description'] }}</p>

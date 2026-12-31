@@ -16,15 +16,18 @@ class CourseController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $activeHat = $this->resolveActiveHat($request);
+        $hats = Hat::orderBy('sort_order')->get();
+        $activeSelection = $this->resolveSelection($request, $hats);
+        $showingAll = $activeSelection === 'all';
+        $activeHat = $showingAll ? null : $hats->firstWhere('slug', $activeSelection);
 
-        $courses = $activeHat
-            ? Course::published()
-                ->where('hat_id', $activeHat->id)
-                ->with(['quiz.questions'])
-                ->orderBy('sort_order')
-                ->get()
-            : collect();
+        $coursesQuery = Course::published()->with(['hat', 'quiz.questions'])->orderBy('sort_order');
+        if (! $showingAll && $activeHat) {
+            $coursesQuery->where('hat_id', $activeHat->id);
+        } elseif (! $showingAll && ! $activeHat) {
+            $coursesQuery->whereRaw('1 = 0');
+        }
+        $courses = $coursesQuery->get();
 
         $passedQuizIds = $user
             ? QuizAttempt::where('user_id', $user->id)
@@ -54,6 +57,8 @@ class CourseController extends Controller
                 'level' => ucfirst($course->difficulty),
                 'hours' => $course->hours,
                 'image' => $course->cover_image ?: 'shield.jpg',
+                'team' => $course->hat?->slug ?? 'red',
+                'team_label' => $course->hat?->name ?? 'General',
                 'quiz_id' => $quiz?->id,
                 'question_count' => $questionCount,
                 'quiz_passed' => $quizPassed,
@@ -63,11 +68,11 @@ class CourseController extends Controller
         $totalCourses = count($courseCards);
         $percentage = $totalCourses > 0 ? (int) round(($passedCount / $totalCourses) * 100) : 0;
 
-        $teamStudents = $activeHat
-            ? User::where('role', 'student')
-                ->where('preferred_hat_id', $activeHat->id)
-                ->count()
-            : 0;
+        $teamStudentsQuery = User::where('role', 'student');
+        if (! $showingAll && $activeHat) {
+            $teamStudentsQuery->where('preferred_hat_id', $activeHat->id);
+        }
+        $teamStudents = $teamStudentsQuery->count();
 
         $latestCertificate = $user
             ? Certificate::where('user_id', $user->id)
@@ -75,12 +80,18 @@ class CourseController extends Controller
                 ->first()
             : null;
 
+        $themeHat = $activeHat?->slug ?? ($user?->preferredHat?->slug ?? 'red');
+
         return view('academy.index', [
-            'initialHat' => $activeHat?->slug ?? 'red',
+            'initialHat' => $themeHat,
+            'lockHatToServer' => ! $showingAll,
             'studentName' => $user?->name ?? 'Explorer',
+            'hats' => $hats,
+            'activeSelection' => $activeSelection,
+            'showingAll' => $showingAll,
             'track' => [
-                'slug' => $activeHat?->slug ?? 'red',
-                'name' => $activeHat?->name ?? 'Red Hat',
+                'slug' => $showingAll ? 'all' : ($activeHat?->slug ?? 'red'),
+                'name' => $showingAll ? 'All Tracks' : ($activeHat?->name ?? 'Red Hat'),
             ],
             'stats' => [
                 'course_count' => $totalCourses,
@@ -108,22 +119,38 @@ class CourseController extends Controller
 
         return view('academy.show', [
             'initialHat' => $course->hat?->slug ?? 'red',
+            'lockHatToServer' => true,
             'course' => $course,
             'quizId' => $course->quiz?->id,
             'questionCount' => $course->quiz ? $course->quiz->questions->count() : 0,
         ]);
     }
 
-    private function resolveActiveHat(Request $request): ?Hat
+    private function resolveSelection(Request $request, $hats): string
     {
-        $user = $request->user();
-        if ($user && $user->preferredHat) {
-            return $user->preferredHat;
+        $validSlugs = $hats->pluck('slug')->all();
+        $requested = (string) $request->query('hat', '');
+
+        if ($requested === 'all' || in_array($requested, $validSlugs, true)) {
+            $request->session()->put('active_hat', $requested);
+
+            return $requested;
         }
 
-        $requestedSlug = (string) $request->query('hat', 'red');
-        $hat = Hat::where('slug', $requestedSlug)->first();
+        $sessionHat = (string) $request->session()->get('active_hat', '');
+        if ($sessionHat === 'all' || in_array($sessionHat, $validSlugs, true)) {
+            return $sessionHat;
+        }
 
-        return $hat ?? Hat::orderBy('sort_order')->first();
+        $userHatSlug = $request->user()?->preferredHat?->slug;
+        if ($userHatSlug && in_array($userHatSlug, $validSlugs, true)) {
+            return $userHatSlug;
+        }
+
+        if (in_array('red', $validSlugs, true)) {
+            return 'red';
+        }
+
+        return $validSlugs[0] ?? 'red';
     }
 }

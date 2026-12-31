@@ -21,7 +21,7 @@
         @if ($navVariant === 'auth')
             <span class="hat-pill"><i></i>Hat: <b data-text="label">Red Hat</b></span>
         @elseif ($navVariant === 'academy')
-            <span class="hat-pill"><i></i>Hat: <b data-text="label">{{ $hatLabel ?? 'Red Hat' }}</b></span>
+            <span class="hat-pill"><i></i>Hat: <b>{{ $hatLabel ?? 'Red Hat' }}</b></span>
             @auth
                 <form class="nav-logout-form" method="POST" action="{{ route('logout') }}">
                     @csrf

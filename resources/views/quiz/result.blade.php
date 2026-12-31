@@ -6,7 +6,7 @@
     <header class="nav no-print">
         <a class="brand" href="{{ route('landing.index') }}">CYBER ACADEMY</a>
         <div class="nav-actions">
-            <span class="hat-pill"><i></i>Hat: <b data-text="label">{{ $course?->hat?->name ?? 'Red Hat' }}</b></span>
+            <span class="hat-pill"><i></i>Hat: <b>{{ $course?->hat?->name ?? 'Red Hat' }}</b></span>
             <a class="btn btn-ghost" href="{{ route('academy.index') }}">← My courses</a>
         </div>
     </header>

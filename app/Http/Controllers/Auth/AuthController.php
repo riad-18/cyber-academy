@@ -31,6 +31,21 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $selectedTeam = $request->validated('team');
+        if ($selectedTeam) {
+            $hat = Hat::where('slug', $selectedTeam)->first();
+            if ($hat) {
+                $user = $request->user();
+                if ($user && $user->preferred_hat_id !== $hat->id) {
+                    $user->preferred_hat_id = $hat->id;
+                    $user->save();
+                }
+                $request->session()->put('active_hat', $hat->slug);
+            }
+        } elseif ($request->user()?->preferredHat) {
+            $request->session()->put('active_hat', $request->user()->preferredHat->slug);
+        }
+
         $destination = $request->user()?->isAdmin()
             ? route('admin.dashboard')
             : route('academy.index');
@@ -60,6 +75,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put('active_hat', $data['team']);
 
         return redirect()->route('academy.index');
     }

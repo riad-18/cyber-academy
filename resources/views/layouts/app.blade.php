@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-hat="{{ $initialHat ?? 'red' }}">
+<html lang="en" data-hat="{{ $initialHat ?? 'red' }}" data-lock-hat="{{ !empty($lockHatToServer) ? 'true' : 'false' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,14 @@
     <script>
         (function () {
             const allowed = ['blue', 'white', 'red'];
+            const serverHat = @json($initialHat ?? 'red');
+            const lockHat = {{ !empty($lockHatToServer) ? 'true' : 'false' }};
             const saved = localStorage.getItem('cyberAcademy.hat');
-            document.documentElement.dataset.hat = allowed.includes(saved) ? saved : @json($initialHat ?? 'red');
+            const resolved = lockHat ? serverHat : (allowed.includes(saved) ? saved : serverHat);
+            document.documentElement.dataset.hat = resolved;
+            if (lockHat) {
+                localStorage.setItem('cyberAcademy.hat', resolved);
+            }
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
