@@ -11,7 +11,10 @@
                 <h1 class="dash-title" style="margin-top: 10px">Edit course</h1>
                 <p class="auth-sub">Update course details, difficulty, hours, or cover artwork.</p>
             </div>
-            <a class="btn btn-ghost" href="{{ route('admin.quizzes.questions', ['quiz' => $course['slug']]) }}">❓ Manage questions</a>
+            <div class="actions">
+                <a class="btn btn-ghost" href="{{ route('admin.lessons.index', ['course' => $course['slug']]) }}">Manage lessons</a>
+                <a class="btn btn-ghost" href="{{ route('admin.quizzes.questions', ['course' => $course['slug']]) }}">❓ Manage questions</a>
+            </div>
         </div>
 
         @if (session('status'))

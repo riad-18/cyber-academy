@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/academy/theme-sync.js',
                 'resources/js/academy/quiz.js',
+                'resources/js/academy/charts.js',
                 'resources/js/landing/main.jsx',
             ],
             refresh: true,

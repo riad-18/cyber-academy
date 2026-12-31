@@ -4,6 +4,7 @@ use App\Http\Controllers\Academy\CourseController;
 use App\Http\Controllers\Academy\LessonController;
 use App\Http\Controllers\Admin\CourseManageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LessonManageController;
 use App\Http\Controllers\Admin\QuizManageController;
 use App\Http\Controllers\Admin\StudentManageController;
 use App\Http\Controllers\Auth\AdminAuthController;
@@ -57,12 +58,21 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
         Route::get('/courses/create', [CourseManageController::class, 'create'])->name('courses.create');
         Route::post('/courses', [CourseManageController::class, 'store'])->name('courses.store');
-        Route::get('/courses/{course}/edit', [CourseManageController::class, 'edit'])->name('courses.edit');
-        Route::put('/courses/{course}', [CourseManageController::class, 'update'])->name('courses.update');
-        Route::delete('/courses/{course}', [CourseManageController::class, 'destroy'])->name('courses.destroy');
+        Route::get('/courses/{course:slug}/edit', [CourseManageController::class, 'edit'])->name('courses.edit');
+        Route::put('/courses/{course:slug}', [CourseManageController::class, 'update'])->name('courses.update');
+        Route::delete('/courses/{course:slug}', [CourseManageController::class, 'destroy'])->name('courses.destroy');
 
-        Route::get('/quizzes/{quiz}/questions', [QuizManageController::class, 'questions'])->name('quizzes.questions');
-        Route::post('/quizzes/{quiz}/questions', [QuizManageController::class, 'storeQuestion'])->name('quizzes.questions.store');
-        Route::delete('/quizzes/{quiz}/questions/{question}', [QuizManageController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
+        Route::get('/courses/{course:slug}/lessons', [LessonManageController::class, 'index'])->name('lessons.index');
+        Route::post('/courses/{course:slug}/lessons', [LessonManageController::class, 'store'])->name('lessons.store');
+        Route::delete('/courses/{course:slug}/lessons/{lesson}', [LessonManageController::class, 'destroy'])->name('lessons.destroy');
+
+        Route::get('/quizzes/{course:slug}/questions', [QuizManageController::class, 'questions'])->name('quizzes.questions');
+        Route::post('/quizzes/{course:slug}/questions', [QuizManageController::class, 'storeQuestion'])->name('quizzes.questions.store');
+        Route::delete('/quizzes/{course:slug}/questions/{question}', [QuizManageController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
     });
 });
+
+// Internal Admin Analytics JSON Endpoint
+Route::get('/internal/admin/analytics', [DashboardController::class, 'stats'])
+    ->middleware(['auth', 'admin'])
+    ->name('internal.admin.analytics');
