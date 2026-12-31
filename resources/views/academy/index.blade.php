@@ -52,23 +52,23 @@
         <div class="courses" id="courses">
             @foreach ($courses as $course)
                 <article class="course">
-                    <div class="course-img">
+                    <a class="course-img" href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">
                         <img src="{{ asset('images/' . $course['image']) }}" alt="{{ $course['title'] }}">
                         <span class="badge">{{ strtoupper($course['level']) }}</span>
-                    </div>
+                    </a>
                     <div class="course-body">
                         <p class="course-org">Cyber Academy</p>
                         <p class="course-meta">Career Path · Self-paced</p>
-                        <h3>{{ $course['title'] }}</h3>
+                        <h3><a href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">{{ $course['title'] }}</a></h3>
                         <p class="course-desc">{{ $course['description'] }}</p>
                         <p class="course-foot">◷ {{ $course['hours'] }} Hours · Free</p>
 
                         @if ($course['quiz_passed'])
                             <p class="course-done">✓ Quiz passed</p>
                         @elseif ($course['question_count'] > 0)
-                            <a class="btn btn-ghost btn-block" href="{{ route('quiz.show', ['quiz' => $course['slug']]) }}">Take the quiz →</a>
+                            <a class="btn btn-ghost btn-block" href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">Open course →</a>
                         @else
-                            <p class="course-noquiz">Quiz coming soon</p>
+                            <a class="btn btn-ghost btn-block" href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">Open lessons →</a>
                         @endif
                     </div>
                 </article>

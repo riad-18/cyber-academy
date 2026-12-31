@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Academy\CourseController;
+use App\Http\Controllers\Academy\LessonController;
 use App\Http\Controllers\Admin\CourseManageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QuizManageController;
@@ -15,6 +16,10 @@ use Illuminate\Support\Facades\Route;
 // Public Pages
 Route::get('/', [LandingController::class, 'index'])->name('landing.index');
 Route::get('/academy', [CourseController::class, 'index'])->name('academy.index');
+Route::get('/academy/courses/{course:slug}', [CourseController::class, 'show'])->name('academy.courses.show');
+Route::get('/academy/courses/{course:slug}/{lesson:slug}', [LessonController::class, 'show'])
+    ->scopeBindings()
+    ->name('academy.lessons.show');
 // Keep /verify before /{certificate} so "verify" is not captured as a certificate ID.
 Route::get('/certificates/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
 

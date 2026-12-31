@@ -95,3 +95,22 @@ document.querySelectorAll("form[method='POST'], form[method='post']").forEach((f
 });
 
 setHat(localStorage.getItem(STORAGE_KEY) || document.documentElement.dataset.hat || "red");
+
+// Copy button for Wireshark / Nmap tool command cards on lesson pages.
+document.querySelectorAll("[data-copy-target]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const target = document.getElementById(button.dataset.copyTarget);
+    if (!target || !navigator.clipboard) return;
+
+    try {
+      await navigator.clipboard.writeText(target.textContent.trim());
+      const original = button.textContent;
+      button.textContent = "Copied!";
+      window.setTimeout(() => {
+        button.textContent = original;
+      }, 1500);
+    } catch {
+      button.textContent = "Copy failed";
+    }
+  });
+});
