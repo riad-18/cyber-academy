@@ -1,0 +1,57 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    container_name: cyber_app
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - app_storage:/var/www/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cyber_net
+
+  nginx:
+    build:
+      context: .
+      target: web
+    container_name: cyber_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - app_storage:/var/www/public/storage:ro
+    depends_on:
+      - app
+    networks:
+      - cyber_net
+
+  db:
+    image: mysql:8.4
+    container_name: cyber_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-cyber_academy}
+      MYSQL_USER: ${DB_USERNAME:-cyber_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cyber_net
+
+volumes:
+  mysql_data:
+  app_storage:
+
+networks:
+  cyber_net:
+    driver: bridge

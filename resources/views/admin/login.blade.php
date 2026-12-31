@@ -27,7 +27,7 @@
 
                 <label class="field">
                     <span>Username</span>
-                    <input type="text" name="username" value="{{ old('username') }}" required>
+                    <input type="text" name="username" value="{{ old('username') }}" placeholder="admin@gmail.com" autocomplete="username" required>
                 </label>
                 <label class="field">
                     <span>Password</span>
