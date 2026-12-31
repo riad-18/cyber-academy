@@ -1,58 +1,123 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cyber Academy
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Cyber Academy is a cybersecurity learning web application combining an interactive **3D WebGL** landing page with a beginner-friendly academy, quiz engine, verifiable certificates, and an administrator analytics & management dashboard.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Interactive 3D Landing Page (`/`):** Procedural Three.js Mafia Fedora with dynamic rim lighting, GSAP drop-in and whip-spin animations, drag-to-inspect controls, and live **Blue Hat / White Hat / Red Hat** theme switching (with automatic static image fallback if WebGL is unavailable).
+- **Cyber Academy (`/academy`):** Structured tracks for **Blue Hat** (defensive), **White Hat** (ethical), and **Red Hat** (offensive), plus an **All Tracks** view. Includes a course syllabus page and an XSS-safe Markdown lesson reader featuring copyable **Wireshark** and **Nmap** command cards.
+- **Quizzes & Certificates (`/quiz`, `/my-certificates`, `/certificates/verify`):** Transactional server-side grading with anti-cheat validation, instant pass/fail breakdowns with per-question explanations, printable PDF-ready certificates, and public verification codes (e.g. `CA-D282861F`).
+- **Role-Based Auth & Security:** Session authentication with login rate limiting (`throttle:5,1`), `EnsureUserIsAdmin` middleware, model Policies for object ownership, UUID primary keys, soft deletes (`deleted_at`), CSRF protection, and `local`/`testing`-guarded demo seeders.
+- **Admin Dashboard & CRUD (`/admin/dashboard`, `/admin/manage/*`):** Live **Chart.js** analytics (KPIs, correct vs. wrong ratio, attempts & pass rate per course, hardest questions) and full management for courses (with optional image uploads), lessons, quiz questions, and students.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Technologies Used
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer | Technology |
+| :--- | :--- |
+| **Backend** | PHP `8.4+`, Laravel `13` (`laravel/framework ^13.17`), Blade |
+| **Database** | SQLite (local development & PHPUnit tests), MySQL `8.4` (Docker / production) |
+| **Styling & Build** | Tailwind CSS `v4`, Vite `8` |
+| **3D Landing Island** | React `19`, Three.js (`0.187`), React Three Fiber, Drei, GSAP `3` |
+| **Interactive JS & Charts** | Vanilla JavaScript (`theme-sync.js`, `quiz.js`, `charts.js`), Chart.js `4` |
+| **Testing & Quality** | PHPUnit `12`, Laravel Pint |
+| **DevOps** | Docker (multi-stage PHP `8.4`-FPM + Nginx `1.27`), Docker Compose, GitHub Actions CI/CD |
 
-## Learning Laravel
+## Prerequisites
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **PHP** `8.4+` (required by locked Symfony 8 packages) with extensions: `mbstring`, `pdo_sqlite` / `pdo_mysql`, `gd`, `zip`
+- **Composer** `2+`
+- **Node.js** `22+` and **npm**
+- **Docker** & **Docker Compose** for containerized deployment
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Local Setup & Execution
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone https://github.com/riad-18/cyber-academy.git
+   cd cyber-academy
+   composer install
+   npm install
+   ```
 
-## Agentic Development
+2. **Configure environment and application key:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *(On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.)*
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   By default, `.env.example` uses **SQLite** (`DB_CONNECTION=sqlite`). To use MySQL instead, uncomment and configure `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`.
+
+3. **Run migrations, seed sample data, and link public storage:**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+4. **Build frontend assets:**
+   ```bash
+   npm run build
+   ```
+   *(On Windows PowerShell, if `npm.ps1` is blocked by execution policy, run `npm.cmd run build`.)*
+
+5. **Start the application server:**
+   ```bash
+   php artisan serve
+   ```
+   Open **http://127.0.0.1:8000** in your browser.
+
+   > **Note:** `npm run build` only compiles CSS/JS assets into `public/build/` — Laravel (`php artisan serve`) is what runs the web server and API. During active frontend editing, you can also run `npm run dev` in a second terminal for hot reload.
+
+## Local Demo Accounts
+
+When `APP_ENV` is `local` or `testing`, `DatabaseSeeder` creates these demo accounts (disabled automatically in production):
+
+| Role | URL | Username / Email | Default Password |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `/admin/login` *(or `/login`)* | `admin@gmail.com` | `admin123` |
+| **Student (Red Hat, 3/3 passed)** | `/login` | `omar@example.com` | `password` |
+| **Student (Red Hat, 1/3 passed)** | `/login` | `sara@example.com` | `password` |
+| **Student (White Hat)** | `/login` | `yacine@example.com` | `password` |
+| **Student (Blue Hat)** | `/login` | `lina@example.com` | `password` |
+
+You can override demo passwords in `.env` with `SEED_ADMIN_PASSWORD` and `SEED_DEMO_PASSWORD`. Always set `APP_DEBUG=false` and strong credentials before deploying publicly.
+
+## Testing & Code Quality
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test           # Run unit & feature tests (in-memory SQLite)
+./vendor/bin/pint --test   # Check PHP formatting (Windows: .\vendor\bin\pint --test)
+npm run build              # Verify Vite, Tailwind, JS, and 3D assets compile cleanly
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Running With Docker
 
-## Contributing
+Set `DB_PASSWORD` and `DB_ROOT_PASSWORD` (and MySQL settings) in `.env`, then run:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+```
 
-## Code of Conduct
+The site is served by Nginx on port `80` while MySQL stays isolated on the internal Docker network.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Documentation
 
-## Security Vulnerabilities
+Engineering guidelines, architecture diagrams, API contracts, DevOps setup, and team role guides live in [`docs/`](docs/ReadMe.md).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Team
+**Ouar Mohammed Riad**
+
+**Bedrina Mohammed**
+
+**Bouzid TAIBI**
+
+**Noussaiba LAIDI**
+
+**Mohammed Amin MERAD**
+
+**Noha SEGHIRATE**
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
