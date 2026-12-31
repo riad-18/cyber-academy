@@ -60,5 +60,12 @@
         <input type="file" name="upload" accept=".jpg,.jpeg,.png,.webp">
     </label>
 
+    <div class="row">
+        <label class="check">
+            <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $course['is_published'] ?? true))>
+            Publish course immediately
+        </label>
+    </div>
+
     <button class="btn btn-primary btn-block" type="submit">{{ $submitLabel }}</button>
 </form>

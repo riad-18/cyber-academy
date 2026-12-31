@@ -3,73 +3,131 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AcademyPreviewDataService;
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
+use App\Models\Course;
+use App\Models\Hat;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CourseManageController extends Controller
 {
-    public function create(AcademyPreviewDataService $previewData): View
+    private const COURSE_IMAGES = ['analyst.jpg', 'red-desk.jpg', 'servers.jpg', 'shield.jpg', 'team.jpg'];
+
+    private const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+    public function create(): View
     {
         return view('admin.manage.courses.create', [
-            'teams' => $previewData->teams(),
-            'levels' => $previewData->levels(),
-            'courseImages' => $previewData->courseImages(),
+            'teams' => $this->teamOptions(),
+            'levels' => self::LEVELS,
+            'courseImages' => self::COURSE_IMAGES,
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCourseRequest $request): RedirectResponse
     {
-        $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'team' => ['required', 'in:blue,white,red'],
-            'level' => ['required', 'in:Beginner,Intermediate,Advanced'],
-            'hours' => ['required', 'integer', 'min:1'],
-            'image' => ['required', 'string'],
-            'upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        $data = $request->validated();
+        $hat = Hat::where('slug', $data['team'])->first();
+
+        $coverImage = $request->hasFile('upload')
+            ? $request->file('upload')->store('courses', 'public')
+            : $data['image'];
+
+        Course::create([
+            'hat_id' => $hat?->id,
+            'slug' => $this->generateUniqueSlug($data['title']),
+            'title' => $data['title'],
+            'summary' => $data['description'],
+            'difficulty' => Str::lower($data['level']),
+            'hours' => $data['hours'],
+            'cover_image' => $coverImage,
+            'is_published' => $data['is_published'],
+            'sort_order' => (int) Course::max('sort_order') + 1,
         ]);
 
-        return back()
-            ->withInput($request->except('upload'))
-            ->with('status', 'Preview mode: connect courses migration and Eloquent Course model to save new courses.');
-    }
-
-    public function edit(string $course, AcademyPreviewDataService $previewData): View
-    {
-        $record = $previewData->findCourse($course);
-        abort_if($record === null, 404);
-
-        return view('admin.manage.courses.edit', [
-            'course' => $record,
-            'teams' => $previewData->teams(),
-            'levels' => $previewData->levels(),
-            'courseImages' => $previewData->courseImages(),
-        ]);
-    }
-
-    public function update(Request $request, string $course): RedirectResponse
-    {
-        $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'team' => ['required', 'in:blue,white,red'],
-            'level' => ['required', 'in:Beginner,Intermediate,Advanced'],
-            'hours' => ['required', 'integer', 'min:1'],
-            'image' => ['required', 'string'],
-            'upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ]);
-
-        return back()
-            ->withInput($request->except('upload'))
-            ->with('status', 'Preview mode: connect courses migration and Eloquent Course model to update courses.');
-    }
-
-    public function destroy(string $course): RedirectResponse
-    {
         return redirect()
             ->route('admin.dashboard')
-            ->with('status', 'Preview mode: connect soft-delete course logic to archive "'.$course.'".');
+            ->with('status', 'Course created successfully.');
+    }
+
+    public function edit(Course $course): View
+    {
+        $course->load('hat');
+
+        return view('admin.manage.courses.edit', [
+            'course' => [
+                'slug' => $course->slug,
+                'title' => $course->title,
+                'description' => $course->summary,
+                'team' => $course->hat?->slug ?? 'blue',
+                'level' => ucfirst($course->difficulty),
+                'hours' => $course->hours,
+                'image' => $course->cover_image ?: self::COURSE_IMAGES[0],
+                'is_published' => $course->is_published,
+            ],
+            'teams' => $this->teamOptions(),
+            'levels' => self::LEVELS,
+            'courseImages' => self::COURSE_IMAGES,
+        ]);
+    }
+
+    public function update(UpdateCourseRequest $request, Course $course): RedirectResponse
+    {
+        $data = $request->validated();
+        $hat = Hat::where('slug', $data['team'])->first();
+
+        $coverImage = $request->hasFile('upload')
+            ? $request->file('upload')->store('courses', 'public')
+            : $data['image'];
+
+        $course->update([
+            'hat_id' => $hat?->id,
+            'title' => $data['title'],
+            'summary' => $data['description'],
+            'difficulty' => Str::lower($data['level']),
+            'hours' => $data['hours'],
+            'cover_image' => $coverImage,
+            'is_published' => $data['is_published'],
+        ]);
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('status', 'Course updated successfully.');
+    }
+
+    public function destroy(Course $course): RedirectResponse
+    {
+        $course->delete();
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('status', 'Course archived successfully.');
+    }
+
+    private function teamOptions(): array
+    {
+        $hats = Hat::orderBy('sort_order')->pluck('name', 'slug')->all();
+
+        return $hats !== [] ? $hats : [
+            'blue' => 'Blue Hat',
+            'white' => 'White Hat',
+            'red' => 'Red Hat',
+        ];
+    }
+
+    private function generateUniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'course';
+        $slug = $base;
+        $counter = 2;
+
+        while (Course::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }

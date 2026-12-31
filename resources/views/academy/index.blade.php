@@ -53,7 +53,7 @@
             @foreach ($courses as $course)
                 <article class="course">
                     <a class="course-img" href="{{ route('academy.courses.show', ['course' => $course['slug']]) }}">
-                        <img src="{{ asset('images/' . $course['image']) }}" alt="{{ $course['title'] }}">
+                        <img src="{{ str_starts_with($course['image'], 'courses/') ? asset('storage/' . $course['image']) : asset('images/' . $course['image']) }}" alt="{{ $course['title'] }}">
                         <span class="badge">{{ strtoupper($course['level']) }}</span>
                     </a>
                     <div class="course-body">

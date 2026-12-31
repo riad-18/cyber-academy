@@ -11,7 +11,11 @@
         <a class="link" href="{{ route('academy.index') }}">← Back to courses</a>
 
         <div class="syllabus-head">
-            <img class="syllabus-cover" src="{{ asset('images/' . ($course->cover_image ?: 'shield.jpg')) }}" alt="{{ $course->title }}">
+            @php
+                $cover = $course->cover_image ?: 'shield.jpg';
+                $coverUrl = str_starts_with($cover, 'courses/') ? asset('storage/' . $cover) : asset('images/' . $cover);
+            @endphp
+            <img class="syllabus-cover" src="{{ $coverUrl }}" alt="{{ $course->title }}">
             <div>
                 <p class="eyebrow">
                     <span class="eyebrow-dot"></span>
