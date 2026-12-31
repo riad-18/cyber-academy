@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/auth.css',
                 'resources/js/app.js',
                 'resources/js/academy/theme-sync.js',
+                'resources/js/academy/quiz.js',
                 'resources/js/landing/main.jsx',
             ],
             refresh: true,

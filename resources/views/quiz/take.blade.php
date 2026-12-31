@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Quiz — ' . $quiz['title'])
+@section('title', 'Quiz — ' . ($course?->title ?? $quiz->title))
 
 @section('navbar')
     <header class="nav no-print">
         <a class="brand" href="{{ route('landing.index') }}">CYBER ACADEMY</a>
         <div class="nav-actions">
-            <span class="hat-pill"><i></i>Hat: <b data-text="label">{{ $quiz['team_label'] }}</b></span>
+            <span class="hat-pill"><i></i>Hat: <b data-text="label">{{ $course?->hat?->name ?? 'Red Hat' }}</b></span>
             <a class="btn btn-ghost" href="{{ route('academy.index') }}">← My courses</a>
         </div>
     </header>
@@ -15,38 +15,36 @@
 @section('content')
     <main class="dash quiz">
         <p class="eyebrow"><span class="eyebrow-dot"></span>COURSE QUIZ</p>
-        <h1 class="dash-title">{{ $quiz['title'] }}</h1>
-        <p class="auth-sub">Answer the questions. You need {{ $quiz['pass_percentage'] }}% to pass and complete the course.</p>
+        <h1 class="dash-title">{{ $course?->title ?? $quiz->title }}</h1>
+        <p class="auth-sub">Answer the questions. You need {{ $quiz->pass_percentage }}% to pass and complete the course.</p>
 
-        @if (session('status'))
-            <p class="notice">{{ session('status') }}</p>
-        @endif
+        <p class="alert" id="quiz-error" role="alert" hidden></p>
 
-        @if ($errors->any())
-            <p class="alert">{{ $errors->first() }}</p>
-        @endif
-
-        @if (empty($quiz['questions']))
+        @if ($quiz->questions->isEmpty())
             <p class="alert">No quiz questions have been added for this course yet.</p>
         @else
-            <form method="POST" action="{{ route('quiz.submit', ['quiz' => $quiz['slug']]) }}">
+            <form id="quiz-form" data-submit-url="{{ route('internal.quizzes.submit', $quiz) }}" data-no-loading>
                 @csrf
 
-                @foreach ($quiz['questions'] as $index => $question)
-                    <fieldset class="q">
-                        <legend><span>{{ $index + 1 }}.</span> {{ $question['text'] }}</legend>
+                @foreach ($quiz->questions as $index => $question)
+                    <fieldset class="q" data-question-id="{{ $question->id }}">
+                        <legend><span>{{ $index + 1 }}.</span> {{ $question->question_text }}</legend>
 
-                        @foreach ($question['options'] as $key => $label)
+                        @foreach ($question->options as $option)
                             <label class="q-option">
-                                <input type="radio" name="answer[{{ $question['id'] }}]" value="{{ $key }}" @checked(old('answer.' . $question['id']) === $key) required>
-                                {{ $label }}
+                                <input type="radio" name="answer[{{ $question->id }}]" value="{{ $option->id }}" required>
+                                {{ $option->option_text }}
                             </label>
                         @endforeach
                     </fieldset>
                 @endforeach
 
-                <button class="btn btn-primary btn-block" type="submit">Submit answers →</button>
+                <button class="btn btn-primary btn-block" id="quiz-submit-btn" type="submit">Submit answers →</button>
             </form>
         @endif
     </main>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/academy/quiz.js'])
+@endpush

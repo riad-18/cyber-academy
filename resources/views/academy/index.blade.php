@@ -43,7 +43,7 @@
             </div>
 
             @if ($progress['is_complete'])
-                <a class="btn btn-primary" href="{{ route('certificates.show', ['certificate' => $certificateCode]) }}">View certificate →</a>
+                <a class="btn btn-primary" href="{{ route('certificates.show', ['certificate' => $certificateId]) }}">View certificate →</a>
             @else
                 <p class="progress-hint">Pass every course quiz to unlock your certificate.</p>
             @endif

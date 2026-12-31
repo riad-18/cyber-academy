@@ -6,7 +6,7 @@
     <main class="verify">
         <section class="auth-card">
             <h1>Verify a certificate.</h1>
-            <p class="auth-sub">Enter the certificate ID, for example CA-3F9A1C7B.</p>
+            <p class="auth-sub">Enter the certificate ID, for example CA-D282861F.</p>
 
             <form method="GET" action="{{ route('certificates.verify') }}">
                 <label class="field">
@@ -16,11 +16,11 @@
                 <button class="btn btn-primary btn-block" type="submit">Verify →</button>
             </form>
 
-            @if ($result)
+            @if ($certificate)
                 <div class="verify-ok">
                     <p>✓ Valid certificate</p>
-                    <b>{{ $result['student_name'] }}</b>
-                    <span>{{ $result['team_label'] }} track · issued {{ $result['issued_on'] }}</span>
+                    <b>{{ $certificate->user?->name ?? 'Student' }}</b>
+                    <span>{{ $certificate->course?->hat?->name ?? 'Cyber Academy' }} track · issued {{ $certificate->issued_at->format('F j, Y') }}</span>
                 </div>
             @elseif ($searched)
                 <p class="alert">No valid certificate was found for code "{{ $code }}".</p>
