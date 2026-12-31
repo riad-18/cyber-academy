@@ -46,8 +46,8 @@
                     <a class="btn btn-primary" href="{{ route('academy.lessons.show', ['course' => $course->slug, 'lesson' => $nextLesson->slug]) }}">
                         Next: {{ $nextLesson->title }} →
                     </a>
-                @elseif ($hasQuiz)
-                    <a class="btn btn-primary" href="{{ route('quiz.show', ['quiz' => $course->slug]) }}">
+                @elseif ($quizId && $hasQuiz)
+                    <a class="btn btn-primary" href="{{ route('quiz.show', ['quiz' => $quizId]) }}">
                         Take the quiz →
                     </a>
                 @endif

@@ -44,6 +44,7 @@ class LessonController extends Controller
             'lessonHtml' => $lessonHtml,
             'previousLesson' => $previousLesson,
             'nextLesson' => $nextLesson,
+            'quizId' => $course->quiz?->id,
             'hasQuiz' => $course->quiz !== null && $course->quiz->questions->count() > 0,
         ]);
     }

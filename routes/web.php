@@ -37,8 +37,13 @@ Route::middleware('guest')->group(function (): void {
 // Authenticated Student & Shared Routes
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Keep /attempts/{attempt} before /{quiz} so "attempts" is not captured as a quiz ID.
+    Route::get('/quiz/attempts/{attempt}', [QuizController::class, 'result'])->name('quiz.result');
     Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
-    Route::post('/quiz/{quiz}', [QuizController::class, 'submit'])->name('quiz.submit');
+    Route::post('/internal/quizzes/{quiz}/submit', [QuizController::class, 'submit'])->name('internal.quizzes.submit');
+
+    Route::get('/my-certificates', [CertificateController::class, 'index'])->name('certificates.index');
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
 });
 

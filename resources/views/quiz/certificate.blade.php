@@ -15,17 +15,17 @@
 @section('content')
     <main class="cert-page">
         <div class="cert">
-            <img class="cert-hat" src="{{ asset('images/' . $certificate['hat_image']) }}" alt="{{ $certificate['team_label'] }}">
+            <img class="cert-hat" src="{{ asset('images/' . $hatImage) }}" alt="{{ $teamLabel }}">
 
             <p class="cert-brand">CYBER ACADEMY</p>
             <h1 class="cert-title">Certificate of Completion</h1>
 
             <p class="cert-text">This certifies that</p>
-            <p class="cert-name">{{ $certificate['student_name'] }}</p>
-            <p class="cert-text">has successfully completed the <b class="cert-team">{{ $certificate['team_label'] }}</b> track:</p>
+            <p class="cert-name">{{ $studentName }}</p>
+            <p class="cert-text">has successfully completed the <b class="cert-team">{{ $teamLabel }}</b> track:</p>
 
             <ul class="cert-courses">
-                @foreach ($certificate['courses'] as $courseTitle)
+                @foreach ($courses as $courseTitle)
                     <li>{{ $courseTitle }}</li>
                 @endforeach
             </ul>
@@ -33,15 +33,15 @@
             <div class="cert-foot">
                 <div>
                     <span>Issued on</span>
-                    <b>{{ $certificate['issued_on'] }}</b>
+                    <b>{{ $certificate->issued_at->format('F j, Y') }}</b>
                 </div>
                 <div>
                     <span>Certificate ID</span>
-                    <b>{{ $certificate['code'] }}</b>
+                    <b>{{ $certificate->verification_code }}</b>
                 </div>
             </div>
 
-            <p class="cert-verify">Verify at {{ route('certificates.verify', ['code' => $certificate['code']]) }}</p>
+            <p class="cert-verify">Verify at {{ route('certificates.verify', ['code' => $certificate->verification_code]) }}</p>
         </div>
     </main>
 @endsection

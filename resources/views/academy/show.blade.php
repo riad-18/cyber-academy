@@ -41,8 +41,8 @@
         @endforelse
 
         <div class="lesson-actions">
-            @if ($questionCount > 0)
-                <a class="btn btn-primary" href="{{ route('quiz.show', ['quiz' => $course->slug]) }}">Take the quiz →</a>
+            @if ($quizId && $questionCount > 0)
+                <a class="btn btn-primary" href="{{ route('quiz.show', ['quiz' => $quizId]) }}">Take the quiz →</a>
             @else
                 <p class="course-noquiz" style="margin-top: 0; padding: 0 20px;">Quiz coming soon</p>
             @endif

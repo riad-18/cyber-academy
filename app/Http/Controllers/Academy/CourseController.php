@@ -54,6 +54,7 @@ class CourseController extends Controller
                 'level' => ucfirst($course->difficulty),
                 'hours' => $course->hours,
                 'image' => $course->cover_image ?: 'shield.jpg',
+                'quiz_id' => $quiz?->id,
                 'question_count' => $questionCount,
                 'quiz_passed' => $quizPassed,
             ];
@@ -68,10 +69,10 @@ class CourseController extends Controller
                 ->count()
             : 0;
 
-        $certificateCode = $user
+        $latestCertificate = $user
             ? Certificate::where('user_id', $user->id)
                 ->latest('issued_at')
-                ->value('verification_code')
+                ->first()
             : null;
 
         return view('academy.index', [
@@ -90,9 +91,10 @@ class CourseController extends Controller
                 'passed' => $passedCount,
                 'total' => $totalCourses,
                 'percentage' => $percentage,
-                'is_complete' => $certificateCode !== null && $totalCourses > 0 && $passedCount >= $totalCourses,
+                'is_complete' => $latestCertificate !== null && $totalCourses > 0 && $passedCount >= $totalCourses,
             ],
-            'certificateCode' => $certificateCode,
+            'certificateId' => $latestCertificate?->id,
+            'certificateCode' => $latestCertificate?->verification_code,
             'courses' => $courseCards,
         ]);
     }
@@ -107,6 +109,7 @@ class CourseController extends Controller
         return view('academy.show', [
             'initialHat' => $course->hat?->slug ?? 'red',
             'course' => $course,
+            'quizId' => $course->quiz?->id,
             'questionCount' => $course->quiz ? $course->quiz->questions->count() : 0,
         ]);
     }
